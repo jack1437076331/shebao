@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import * as XLSX from 'xlsx'
 
+// 定义城市数据类型
+interface CityData {
+  city_name?: string
+  year?: string
+  base_min?: number | string
+  base_max?: number | string
+  rate?: number | string
+}
+
 export async function POST(request: NextRequest) {
   try {
     // 检查是否有文件
@@ -32,7 +41,7 @@ export async function POST(request: NextRequest) {
     const worksheet = workbook.Sheets[sheetName]
 
     // 将工作表转换为 JSON
-    const jsonData = XLSX.utils.sheet_to_json(worksheet)
+    const jsonData = XLSX.utils.sheet_to_json(worksheet) as CityData[]
 
     // 验证数据格式
     const citiesData = []
@@ -49,9 +58,9 @@ export async function POST(request: NextRequest) {
       const city = {
         city_name: String(row.city_name).trim(),
         year: String(row.year).trim(),
-        base_min: parseInt(row.base_min as any),
-        base_max: parseInt(row.base_max as any),
-        rate: parseFloat(row.rate as any)
+        base_min: parseInt(String(row.base_min)),
+        base_max: parseInt(String(row.base_max)),
+        rate: parseFloat(String(row.rate))
       }
 
       // 验证数据范围

@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import * as XLSX from 'xlsx'
 
+// 定义工资数据类型
+interface SalaryData {
+  employee_id?: string
+  employee_name?: string
+  month?: string
+  salary_amount?: number | string
+}
+
 export async function POST(request: NextRequest) {
   try {
     // 检查是否有文件
@@ -32,7 +40,7 @@ export async function POST(request: NextRequest) {
     const worksheet = workbook.Sheets[sheetName]
 
     // 将工作表转换为 JSON
-    const jsonData = XLSX.utils.sheet_to_json(worksheet)
+    const jsonData = XLSX.utils.sheet_to_json(worksheet) as SalaryData[]
 
     // 验证数据格式
     const salariesData = []
@@ -50,7 +58,7 @@ export async function POST(request: NextRequest) {
         employee_id: String(row.employee_id).trim(),
         employee_name: String(row.employee_name).trim(),
         month: String(row.month).trim(),
-        salary_amount: parseInt(row.salary_amount as any)
+        salary_amount: parseInt(String(row.salary_amount))
       }
 
       // 验证数据格式
